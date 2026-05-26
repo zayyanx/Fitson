@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arnold's Blueprint — The Exercises & Principles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0f0f0f;
+    --bg-secondary: #181818;
+    --bg-card: #1c1c1c;
+    --text-primary: #f2efe9;
+    --text-secondary: #a8a29e;
+    --text-muted: #6b6560;
+    --accent-gold: #c9a84c;
+    --accent-gold-dim: #8a7640;
+    --accent-red: #b92d2d;
+    --accent-red-dim: #7a1f1f;
+    --border: #2a2a2a;
+    --border-light: #3a3a3a;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Source Serif 4', Georgia, serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.7;
+    font-size: 17px;
+    overflow-x: hidden;
+  }
+
+  /* ── Noise Texture Overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.6;
+  }
+
+  /* ── Selection ── */
+  ::selection {
+    background: var(--accent-gold);
+    color: var(--bg-primary);
+  }
+
+  /* ── Typography ── */
+  h1, h2, h3, .display {
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    letter-spacing: 0.02em;
+    line-height: 0.95;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(4rem, 12vw, 10rem);
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  h3 {
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    padding: 80px 0;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 20% 50%, rgba(201,168,76,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 30%, rgba(185,45,45,0.04) 0%, transparent 60%),
+      linear-gradient(180deg, var(--bg-primary) 0%, #141414 100%);
+    z-index: 0;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 80px 80px;
+    z-index: 0;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero-subtitle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero-subtitle::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-gold-dim), transparent);
+    max-width: 200px;
+  }
+
+  .hero h1 {
+    background: linear-gradient(180deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .hero-tagline {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.5rem, 4vw, 3rem);
+    color: var(--accent-gold);
+    letter-spacing: 0.05em;
+    margin-bottom: 40px;
+  }
+
+  .hero-intro {
+    max-width: 600px;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .scroll-hint span {
+    display: block;
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(180deg, var(--accent-gold-dim), transparent);
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-8px); }
+  }
+
+  /* ── Section Divider ── */
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin-bottom: 48px;
+    padding-top: 80px;
+  }
+
+  .section-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4rem, 8vw, 7rem);
+    color: var(--accent-gold);
+    opacity: 0.2;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .section-title-group {
+    flex: 1;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+  }
+
+  .section-title-group h2 {
+    color: var(--text-primary);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border-light), transparent);
+    min-width: 60px;
+    align-self: center;
+  }
+
+  /* ── Exercise Cards ── */
+  .exercise-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .exercise-card {
+    background: var(--bg-card);
+    padding: 36px 32px;
+    position: relative;
+    transition: background 0.3s ease;
+  }
+
+  .exercise-card:hover {
+    background: #222;
+  }
+
+  .exercise-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 3px;
+    height: 0;
+    background: var(--accent-gold);
+    transition: height 0.4s ease;
+  }
+
+  .exercise-card:hover::before {
+    height: 100%;
+  }
+
+  .muscle-group {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-gold);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .muscle-group::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 40px;
+  }
+
+  .exercise-list {
+    list-style: none;
+  }
+
+  .exercise-list li {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 0.03em;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-primary);
+    transition: color 0.2s ease, padding-left 0.2s ease;
+  }
+
+  .exercise-list li:last-child {
+    border-bottom: none;
+  }
+
+  .exercise-list li:hover {
+    color: var(--accent-gold);
+    padding-left: 8px;
+  }
+
+  .exercise-note {
+    font-family: 'Source Serif 4', serif;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  /* ── Tips Section ── */
+  .tips-section {
+    margin-top: 80px;
+  }
+
+  .tip-block {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    margin-bottom: 1px;
+  }
+
+  @media (min-width: 768px) {
+    .tip-block {
+      grid-template-columns: 280px 1fr;
+    }
+  }
+
+  .tip-category {
+    background: var(--bg-secondary);
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-left: 3px solid var(--accent-red);
+  }
+
+  .tip-category-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-red);
+    margin-bottom: 8px;
+  }
+
+  .tip-category h3 {
+    color: var(--text-primary);
+    font-size: 1.8rem;
+  }
+
+  .tip-content {
+    background: var(--bg-card);
+    padding: 32px 40px;
+  }
+
+  .tip-content ul {
+    list-style: none;
+  }
+
+  .tip-content li {
+    position: relative;
+    padding-left: 28px;
+    margin-bottom: 16px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .tip-content li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    width: 8px;
+    height: 8px;
+    background: var(--accent-gold);
+    transform: rotate(45deg);
+  }
+
+  .tip-content li strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* ── Pull Quotes ── */
+  .pull-quote {
+    background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent-gold);
+    padding: 48px 40px;
+    margin: 60px 0;
+    position: relative;
+  }
+
+  .pull-quote::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(225deg, var(--accent-gold) 0%, transparent 60%);
+    opacity: 0.15;
+  }
+
+  .pull-quote p {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    line-height: 1.1;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
+  }
+
+  .pull-quote cite {
+    display: block;
+    margin-top: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-style: normal;
+  }
+
+  /* ── Nutrition Stats ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  .stat-box {
+    background: var(--bg-card);
+    padding: 36px 28px;
+    text-align: center;
+    transition: background 0.3s ease;
+  }
+
+  .stat-box:hover {
+    background: #222;
+  }
+
+  .stat-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 3rem;
+    color: var(--accent-gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .stat-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ── Shocking Method Box ── */
+  .method-box {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    margin: 40px 0;
+    overflow: hidden;
+  }
+
+  .method-header {
+    background: linear-gradient(90deg, var(--accent-red-dim), transparent);
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .method-header h3 {
+    color: var(--text-primary);
+    font-size: 1.6rem;
+  }
+
+  .method-header .mono {
+    color: var(--accent-red);
+    margin-top: 4px;
+    display: block;
+  }
+
+  .method-body {
+    padding: 32px;
+  }
+
+  .method-example {
+    background: var(--bg-card);
+    border-left: 3px solid var(--accent-gold);
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+
+  .method-example:last-child {
+    margin-bottom: 0;
+  }
+
+  .method-example-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent-gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .method-example p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .method-example p strong {
+    color: var(--text-primary);
+  }
+
+  /* ── Footer ── */
+  footer {
+    margin-top: 120px;
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  footer .mono {
+    color: var(--text-muted);
+  }
+
+  footer p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-top: 12px;
+    font-style: italic;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-in {
+    opacity: 0;
+    animation: fadeInUp 0.8s ease forwards;
+  }
+
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-light);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-gold-dim);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 640px) {
+    .container {
+      padding: 0 16px;
+    }
+    .exercise-card {
+      padding: 28px 20px;
+    }
+    .tip-content {
+      padding: 24px 20px;
+    }
+    .pull-quote {
+      padding: 32px 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     HERO
+     ════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="container hero-content">
+    <div class="hero-subtitle animate-in">Arnold Schwarzenegger</div>
+    <h1 class="animate-in delay-1">The Blueprint</h1>
+    <div class="hero-tagline animate-in delay-2">Exercises &amp; Principles</div>
+    <p class="hero-intro animate-in delay-3">
+      "Not every legend is a myth. Some are flesh and blood. Some legends walk among us. 
+      But they aren't born, they are built. Legends are made from iron and sweat, 
+      mind and muscle, blood and vision, and victory."
+    </p>
+  </div>
+  <div class="scroll-hint">
+    Scroll
+    <span></span>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     EXERCISES
+     ════════════════════════════════════════ -->
+<section class="container" id="exercises">
+  <div class="section-header animate-in">
+    <div class="section-number">01</div>
+    <div class="section-title-group">
+      <div class="section-label">The Arsenal</div>
+      <h2>Exercises</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="exercise-grid">
+    <!-- Chest -->
+    <div class="exercise-card animate-in delay-1">
+      <div class="muscle-group">Chest</div>
+      <ul class="exercise-list">
+        <li>Bench Press</li>
+        <li>Incline Press <span class="exercise-note">low, medium &amp; high angles</span></li>
+        <li>Dumbbell Press</li>
+        <li>Flys <span class="exercise-note">deep stretch, dumbbells touch at top</span></li>
+      </ul>
+    </div>
+
+    <!-- Back -->
+    <div class="exercise-card animate-in delay-2">
+      <div class="muscle-group">Back</div>
+      <ul class="exercise-list">
+        <li>Bend-Over Rowing <span class="exercise-note">barbell, up to 315 lbs</span></li>
+        <li>T-Bar Rowing</li>
+        <li>Stiff-Legged Deadlift</li>
+        <li>Regular Deadlift</li>
+        <li>Upward Rowing <span class="exercise-note">from floor up</span></li>
+        <li>Clean &amp; Press</li>
+        <li>Two-Arm Snatch</li>
+        <li>Chin-Ups</li>
+      </ul>
+    </div>
+
+    <!-- Biceps -->
+    <div class="exercise-card animate-in delay-3">
+      <div class="muscle-group">Biceps</div>
+      <ul class="exercise-list">
+        <li>Barbell Curls <span class="exercise-note">up to 275 lbs for reps</span></li>
+        <li>Dumbbell Curls <span class="exercise-note">on incline bench</span></li>
+        <li>Concentration Curls <span class="exercise-note">heavy weight, isolates peak</span></li>
+        <li>Two-Arm Curl</li>
+      </ul>
+    </div>
+
+    <!-- Triceps -->
+    <div class="exercise-card animate-in delay-4">
+      <div class="muscle-group">Triceps</div>
+      <ul class="exercise-list">
+        <li>Narrow Bench Press</li>
+        <li>Triceps Extensions <span class="exercise-note">down</span></li>
+        <li>Overhead Tricep Extension <span class="exercise-note">one arm &amp; both arms</span></li>
+        <li>Tricep Extension Out of Bar <span class="exercise-note">head under bar, bodyweight</span></li>
+      </ul>
+    </div>
+
+    <!-- Shoulders -->
+    <div class="exercise-card animate-in delay-5">
+      <div class="muscle-group">Shoulders</div>
+      <ul class="exercise-list">
+        <li>Dumbbell Presses</li>
+        <li>Barbell Presses <span class="exercise-note">front &amp; back</span></li>
+        <li>Rear Press <span class="exercise-note">behind the neck</span></li>
+        <li>Military Presses</li>
+        <li>Arnold Press</li>
+        <li>Lateral Raises</li>
+        <li>Bent-Over Lateral Raises <span class="exercise-note">45° bench</span></li>
+      </ul>
+    </div>
+
+    <!-- Legs -->
+    <div class="exercise-card animate-in delay-1">
+      <div class="muscle-group">Legs</div>
+      <ul class="exercise-list">
+        <li>Squats <span class="exercise-note">most important for big thighs</span></li>
+        <li>Rear Squats</li>
+        <li>Front Squats</li>
+        <li>Leg Extensions</li>
+        <li>Lunges</li>
+        <li>Stiff-Legged Deadlifts</li>
+        <li>Good Morning Exercise <span class="exercise-note">with stiff legs</span></li>
+        <li>Leg Curls</li>
+        <li>Leg Press <span class="exercise-note">to shock the muscle</span></li>
+      </ul>
+    </div>
+
+    <!-- Abs -->
+    <div class="exercise-card animate-in delay-2">
+      <div class="muscle-group">Abs</div>
+      <ul class="exercise-list">
+        <li>Leg Raises <span class="exercise-note">straight legs</span></li>
+        <li>Leg Raises <span class="exercise-note">bent knees</span></li>
+        <li>Sit-Ups</li>
+        <li>Roman Chair Sit-Ups <span class="exercise-note">target 500 reps</span></li>
+        <li>Crunches</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PULL QUOTE
+     ════════════════════════════════════════ -->
+<div class="container">
+  <div class="pull-quote animate-in">
+    <p>"You've got to shock the muscle, shock the muscle and shock the muscle with different kinds of training principles."</p>
+    <cite>— Arnold Schwarzenegger</cite>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     TRAINING PRINCIPLES
+     ════════════════════════════════════════ -->
+<section class="container tips-section" id="principles">
+  <div class="section-header animate-in">
+    <div class="section-number">02</div>
+    <div class="section-title-group">
+      <div class="section-label">The Mindset</div>
+      <h2>Training Principles</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="tip-block animate-in delay-1">
+    <div class="tip-category">
+      <div class="tip-category-label">Rule 01</div>
+      <h3>Train the Basics</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li><strong>Squats, bench press, curls, rowing, clean &amp; press</strong> — these are the foundation.</li>
+        <li>Especially critical in the <strong>last 3 months before competition</strong>.</li>
+        <li>Major mistakes today come from <strong>not covering basic exercises</strong>.</li>
+        <li>Kids aren't learning cleaning &amp; pressing, two-arm snatch, upward rowing — exercises critical for traps and lower back.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-2">
+    <div class="tip-category">
+      <div class="tip-category-label">Rule 02</div>
+      <h3>Shock the Muscle</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>The body adapts to routines. It says: <em>"I know all your tricks. I know exactly everything you do and I am prepared for that."</em></li>
+        <li>You must constantly <strong>surprise the body</strong> with different training principles.</li>
+        <li>Your muscle should be <strong>shaking, cramping, and in pain</strong> after a shock set. That's how you know it worked.</li>
+        <li>Switch exercises to keep the muscle guessing — e.g., from squats to leg press.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-3">
+    <div class="tip-category">
+      <div class="tip-category-label">Rule 03</div>
+      <h3>Expose Weak Points</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>Look at yourself in the mirror <strong>honestly</strong>.</li>
+        <li>Identify weaknesses and <strong>attack them directly</strong>.</li>
+        <li>That motivates you to <strong>train harder</strong>.</li>
+        <li>Hit those marks, then <strong>move the bar higher</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-4">
+    <div class="tip-category">
+      <div class="tip-category-label">Rule 04</div>
+      <h3>Go All Out</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li><strong>Never save yourself</strong> for the next set. Each set should be 100% effort.</li>
+        <li>Wrong approach: <em>"I'm gonna do 20 sets, so I better take it easy on the third and fourth set."</em></li>
+        <li>Right approach: <strong>Each set ought to be going all out.</strong></li>
+        <li>Workouts lasted <strong>2.5 hours</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     THE SHOCKING METHOD
+     ════════════════════════════════════════ -->
+<section class="container" id="method">
+  <div class="section-header animate-in">
+    <div class="section-number">03</div>
+    <div class="section-title-group">
+      <div class="section-label">The Weapon</div>
+      <h2>The Stripping Method</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="method-box animate-in delay-1">
+    <div class="method-header">
+      <h3>Drop Sets Without Rest</h3>
+      <span class="mono">Strip plates. No rest. Keep going.</span>
+    </div>
+    <div class="method-body">
+      <div class="method-example">
+        <div class="method-example-title">Chest Shock Set</div>
+        <p>
+          Start with <strong>315 lbs × 20 reps</strong> → strip to <strong>225 lbs × 10 reps</strong> → strip to <strong>135 lbs × 10–20 reps</strong>.
+          Your pectoral muscle should be <strong>shaking afterward</strong>. It did not know what to do because it's cramping and being tortured.
+        </p>
+      </div>
+      <div class="method-example">
+        <div class="method-example-title">Biceps Shock Set</div>
+        <p>
+          Start heavy for <strong>1 rep</strong> → strip plates, do <strong>2 reps</strong> → strip, do <strong>3 reps</strong> → strip, do <strong>4 reps</strong>...
+          all <strong>without putting the bar down</strong>. Go until the bicep knows: "You don't know what's coming."
+        </p>
+      </div>
+      <div class="method-example">
+        <div class="method-example-title">Shoulders Shock Set</div>
+        <p>
+          <strong>110s × 6</strong> → <strong>100s × 6</strong> → <strong>90s × 6</strong> → <strong>80s × 6</strong>... all the way down to <strong>40s × 6</strong>.
+          You won't know where to put your arm — your deltoids will be <strong>screaming</strong>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     EXERCISE-SPECIFIC TIPS
+     ════════════════════════════════════════ -->
+<section class="container tips-section" id="tips">
+  <div class="section-header animate-in">
+    <div class="section-number">04</div>
+    <div class="section-title-group">
+      <div class="section-label">The Details</div>
+      <h2>Exercise-Specific Tips</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="tip-block animate-in delay-1">
+    <div class="tip-category">
+      <div class="tip-category-label">Chest</div>
+      <h3>Flys &amp; Stretch</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>Go <strong>all the way out</strong> — almost hitting the ground for maximum stretch.</li>
+        <li>Expand the chest as much as possible and <strong>give it that stretch</strong>.</li>
+        <li>Bring dumbbells together at the top and <strong>flex hard</strong> like you're doing a most muscular pose.</li>
+        <li>These exercises <strong>cannot be replaced by machines</strong>.</li>
+        <li>Remember: with muscles, the important thing is always to get the <strong>stretch and the flex</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-2">
+    <div class="tip-category">
+      <div class="tip-category-label">Back</div>
+      <h3>Thickness &amp; Width</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>You need both <strong>width and thickness</strong> — in lower, top, outer, AND center back.</li>
+        <li><strong>Let your lower back hold you up</strong> during rows. Don't support your chest.</li>
+        <li>Find exercises for <strong>all different areas</strong> of the back.</li>
+        <li>Did bend-over rowing up to <strong>315 lbs</strong> balancing on the bench.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-3">
+    <div class="tip-category">
+      <div class="tip-category-label">Biceps</div>
+      <h3>Peak &amp; Thickness</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>Use <strong>heavy weight</strong> for concentration curls — not light weight.</li>
+        <li>Isolate the biceps to create that <strong>peak on the outside</strong> of the bicep.</li>
+        <li>That peak is crucial for <strong>back shots</strong>.</li>
+        <li>Barbell curls create the <strong>thickness</strong> of the bicep.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-4">
+    <div class="tip-category">
+      <div class="tip-category-label">Shoulders</div>
+      <h3>The Arnold Press</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>Come down with the elbow <strong>all the way down</strong> — not just halfway.</li>
+        <li><strong>Rotate out</strong> and go up to get the full flex.</li>
+        <li>This creates the <strong>stretch of the front deltoid</strong>.</li>
+        <li>For rear delts: bent-over lateral raises on a <strong>45° bench</strong>, turn wrists outward.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-5">
+    <div class="tip-category">
+      <div class="tip-category-label">Abs</div>
+      <h3>500 Rep Target</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li><strong>500 reps</strong> was an absolute necessity for ab training.</li>
+        <li>Combine leg raises, sit-ups, roman chair sit-ups, and crunches.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     NUTRITION
+     ════════════════════════════════════════ -->
+<section class="container tips-section" id="nutrition">
+  <div class="section-header animate-in">
+    <div class="section-number">05</div>
+    <div class="section-title-group">
+      <div class="section-label">The Fuel</div>
+      <h2>Nutrition</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="stats-row animate-in delay-1">
+    <div class="stat-box">
+      <div class="stat-value">1g</div>
+      <div class="stat-label">Protein per lb bodyweight</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">5</div>
+      <div class="stat-label">Meals per day</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">2</div>
+      <div class="stat-label">Protein shakes daily</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-value">250g</div>
+      <div class="stat-label">Daily protein target</div>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-2">
+    <div class="tip-category">
+      <div class="tip-category-label">Eating</div>
+      <h3>Meal Strategy</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li><strong>5 smaller meals</strong> per day works better than 3 large ones — especially if you're not a big eater.</li>
+        <li>Regular-sized portions: a <strong>10 oz steak</strong> was enough even in his heyday.</li>
+        <li>Typical breakfast: <strong>3 scrambled eggs</strong> with a little bacon or sausage, cut tomatoes and onions.</li>
+        <li>Late lunch: regular steak.</li>
+        <li>Vegetables: sliced tomatoes, salad.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tip-block animate-in delay-3">
+    <div class="tip-category">
+      <div class="tip-category-label">Supplements</div>
+      <h3>Protein &amp; More</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li><strong>2 protein shakes per day</strong> between meals for an extra ~30g each.</li>
+        <li>Arnold would carry a shaker to class or work — shake it up and drink it anywhere.</li>
+        <li><strong>Supplements are essential</strong> because regular meals alone won't give you all vitamins, minerals, and protein you need.</li>
+        <li>"No matter how healthy and how good you eat."</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PRE-COMPETITION
+     ════════════════════════════════════════ -->
+<section class="container tips-section" id="competition">
+  <div class="section-header animate-in">
+    <div class="section-number">06</div>
+    <div class="section-title-group">
+      <div class="section-label">The Finish</div>
+      <h2>Pre-Competition</h2>
+    </div>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="pull-quote animate-in delay-1">
+    <p>"That is the most exciting period — where you really have to concentrate, pay close attention to it every day, look at yourself in the mirror in an honest way, and expose your weak points."</p>
+    <cite>— On the weeks before competition</cite>
+  </div>
+
+  <div class="tip-block animate-in delay-2">
+    <div class="tip-category">
+      <div class="tip-category-label">Chiseling</div>
+      <h3>The Final Phase</h3>
+    </div>
+    <div class="tip-content">
+      <ul>
+        <li>Build mass during the year, then <strong>chisel it down</strong> before competition.</li>
+        <li>Combine <strong>diet + high repetitions + more exercises + more sets</strong>.</li>
+        <li>Take that mass and work on the <strong>details</strong>.</li>
+        <li>The training and nutritional principles stay the <strong>same for life</strong>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════ -->
+<footer class="container">
+  <div class="mono">Extracted from Arnold's Blueprint</div>
+  <p>"I only stopped competing, but I am not stopping bodybuilding. It's the greatest sport."</p>
+</footer>
+
+<script>
+  // Simple intersection observer for scroll animations
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animationPlayState = 'running';
+        entry.target.style.opacity = '1';
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.animate-in').forEach(el => {
+    el.style.opacity = '0';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
